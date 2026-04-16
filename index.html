@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>طلبات - نسخة بسيطة</title>
+
+<style>
+body {
+    font-family: Arial;
+    direction: rtl;
+    margin: 0;
+    background: #fafafa;
+}
+
+header {
+    background: #ff5a00;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+}
+
+.container {
+    padding: 15px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+}
+
+.card p {
+    padding: 10px;
+    margin: 0;
+}
+
+.selected {
+    border: 3px solid green;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    background: #ff5a00;
+    color: white;
+    width: 100%;
+    font-size: 16px;
+}
+
+#adminPanel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #222;
+    color: white;
+    padding: 20px;
+    display: none;
+}
+</style>
+
+</head>
+<body>
+
+<header>🍔 برنامج الطلبات</header>
+
+<div class="container">
+    <div id="app" class="grid"></div>
+</div>
+
+<button onclick="sendOrder()">اطلب الآن</button>
+
+<div id="adminPanel">
+<h3>لوحة التحكم</h3>
+<textarea id="editor" style="width:100%;height:200px;"></textarea>
+<br>
+<button onclick="save()">حفظ</button>
+</div>
+
+<script>
+let data = {
+"اكلات": {
+    "مولو": [
+        {name:"كفتة", img:"https://source.unsplash.com/200x200/?kofta"},
+        {name:"كبدة", img:"https://source.unsplash.com/200x200/?liver"},
+        {name:"حواوشي", img:"https://source.unsplash.com/200x200/?sandwich"}
+    ],
+    "بيتزاتا": [
+        {name:"بيتزا كبيرة", img:"https://source.unsplash.com/200x200/?pizza"},
+        {name:"بيتزا وسط", img:"https://source.unsplash.com/200x200/?pizza-cheese"},
+        {name:"بيتزا صغيرة", img:"https://source.unsplash.com/200x200/?pizza-slice"}
+    ]
+},
+"حلويات": {
+    "تسيباس": [
+        {name:"هريسة", img:"https://source.unsplash.com/200x200/?dessert"},
+        {name:"كنافة", img:"https://source.unsplash.com/200x200/?kunafa"},
+        {name:"جلاش", img:"https://source.unsplash.com/200x200/?baklava"}
+    ]
+}
+};
+
+let selected = [];
+let current = data;
+
+function render(obj) {
+    let app = document.getElementById("app");
+    app.innerHTML = "";
+
+    for (let key in obj) {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        let img = document.createElement("img");
+        img.src = "https://source.unsplash.com/200x200/?food";
+
+        let text = document.createElement("p");
+        text.innerText = key;
+
+        card.appendChild(img);
+        card.appendChild(text);
+
+        card.onclick = () => {
+            if (Array.isArray(obj[key])) {
+                showItems(obj[key]);
+            } else {
+                render(obj[key]);
+            }
+        };
+
+        app.appendChild(card);
+    }
+}
+
+function showItems(items) {
+    let app = document.getElementById("app");
+    app.innerHTML = "";
+
+    items.forEach(item => {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        let img = document.createElement("img");
+        img.src = item.img;
+
+        let text = document.createElement("p");
+        text.innerText = item.name;
+
+        card.appendChild(img);
+        card.appendChild(text);
+
+        card.onclick = () => {
+            card.classList.toggle("selected");
+            if (selected.includes(item.name)) {
+                selected = selected.filter(i => i !== item.name);
+            } else {
+                selected.push(item.name);
+            }
+        };
+
+        app.appendChild(card);
+    });
+}
+
+function sendOrder() {
+    if (selected.length === 0) {
+        alert("اختار حاجة");
+        return;
+    }
+
+    let msg = "طلب: " + selected.join(", ");
+    let url = "https://wa.me/201211663246?text=" + encodeURIComponent(msg);
+    window.open(url);
+}
+
+// لوحة التحكم
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.key === "6") {
+        document.getElementById("adminPanel").style.display = "block";
+        document.getElementById("editor").value = JSON.stringify(data, null, 2);
+    }
+});
+
+function save() {
+    data = JSON.parse(document.getElementById("editor").value);
+    render(data);
+}
+
+render(data);
+</script>
+
+</body>
+</html>
